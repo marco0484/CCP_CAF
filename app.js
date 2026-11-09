@@ -25,14 +25,8 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
     }
 
-    document
-        .getElementById("loginScreen")
-        .classList.add("hidden");
-
-    document
-        .getElementById("appScreen")
-        .classList.remove("hidden");
-
+    document.getElementById("loginScreen").classList.add("hidden");
+    document.getElementById("appScreen").classList.remove("hidden");
     iniciarVista();
 });
 
@@ -88,14 +82,8 @@ async function login() {
     JSON.stringify(resultado.usuario)
 );
 
-        document
-            .getElementById("loginScreen")
-            .classList.add("hidden");
-
-        document
-            .getElementById("appScreen")
-            .classList.remove("hidden");
-
+        document.getElementById("loginScreen").classList.add("hidden");
+        document.getElementById("appScreen").classList.remove("hidden");
         iniciarVista();
 
     } catch (error) {
@@ -121,11 +109,8 @@ async function cargarClientes({
         return;
     }
 
-    const container =
-        document.getElementById("clientsList");
-
-    const tituloClientes =
-        document.getElementById("tituloClientes");
+    const container = document.getElementById("clientsList");
+    const tituloClientes = document.getElementById("tituloClientes");
 
     if (!container) {
         return;
@@ -155,11 +140,8 @@ async function cargarClientes({
 
     actualizarBotonCargarMas();
 
-    const desde =
-        paginaClientes * CLIENTES_POR_PAGINA;
-
-    const hasta =
-        desde + CLIENTES_POR_PAGINA - 1;
+    const desde = paginaClientes * CLIENTES_POR_PAGINA;
+    const hasta = desde + CLIENTES_POR_PAGINA - 1;
 
     let nuevosClientes = [];
     let errorConsulta = null;
@@ -271,9 +253,7 @@ async function cargarMasClientes() {
 
 function actualizarBotonCargarMas() {
 
-    const boton =
-        document.getElementById("loadMoreClients");
-
+    const boton = document.getElementById("loadMoreClients");
     if (!boton) {
         return;
     }
@@ -337,9 +317,7 @@ function nuevoCobroRapido() {
 
     abrirModal();
 
-    document
-        .getElementById("cobroRapidoMonto")
-        .focus();
+    document.getElementById("cobroRapidoMonto").focus();
 }
 
 async function guardarCobroRapido() {
@@ -761,20 +739,34 @@ if (productoIds.length > 0) {
         <div class="section-title" style="margin-top:30px;">
             <h3>Mi consumo</h3>
         </div>
-        <div class="historial-list">
-            ${movimientos.map(m=>`
-                <div class="historial-item">
-                    <strong>${m.tipo}</strong>
-                    <div>${m.concepto||""}</div>
-                    <div>
-                        $${Number(m.monto).toFixed(2)}
-                    </div>
-                    <div style="font-size:.8rem;color:#888;">
-                        ${new Date(m.created_at).toLocaleString()}
-                    </div>
+<div class="historial-list">
+    ${movimientos.map(m => `
+        <div class="historial-item">
+
+            <strong>
+                ${m.tipo === "CONSUMO" ? "☕ CONSUMO" :
+                  m.tipo === "PAGO" ? "💵 PAGO" : m.tipo}
+            </strong>
+
+            ${m.tipo === "CONSUMO" ? `
+                <div style="font-weight:600;">
+                    ${productosPorId[String(m.producto_id)] || "Producto no encontrado"}
                 </div>
-            `).join("")}
+            ` : ""}
+
+            <div>
+                $${Number(m.monto).toFixed(2)}
+            </div>
+
+            <div style="font-size:.8rem;color:#888;">
+                ${new Date(m.created_at).toLocaleString("es-MX", {
+                    timeZone: "America/Mexico_City"
+                })}
+            </div>
+
         </div>
+    `).join("")}
+</div>
     `;
 }
 
