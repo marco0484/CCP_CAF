@@ -1,7 +1,5 @@
 const SUPABASE_URL = "https://caoqqzzwwpiivmqqeigw.supabase.co";
-
-const SUPABASE_KEY =
-  "sb_publishable_4FaRj7XuzifYgPa8BjtO8A_C46t5q0Q";
+const SUPABASE_KEY ="sb_publishable_4FaRj7XuzifYgPa8BjtO8A_C46t5q0Q";
 
 const supabaseClient =
   supabase.createClient(
@@ -680,6 +678,48 @@ const cliente = {
         return;
     }
 
+
+    const { data: movimientos, error: errorMovimientos } =
+    await supabaseClient
+        .from("ccp_movimientos")
+        .select("*")
+        .eq("cliente_id", clienteId)
+        .order("created_at", { ascending: false });
+
+if (errorMovimientos) {
+    alert(errorMovimientos.message);
+    return;
+}
+
+// Consultar nombres de los productos consumidos
+const productoIds = [
+    ...new Set(
+        movimientos
+            .filter(m => m.tipo === "CONSUMO" && m.producto_id)
+            .map(m => m.producto_id)
+    )
+];
+
+let productosPorId = {};
+
+if (productoIds.length > 0) {
+    const { data: productos, error: errorProductos } =
+        await supabaseClient
+            .from("ccp_productos")
+            .select("id, nombre")
+            .in("id", productoIds);
+
+    if (errorProductos) {
+        console.error("Error consultando productos:", errorProductos);
+    } else {
+        productosPorId = Object.fromEntries(
+            productos.map(p => [String(p.id), p.nombre])
+        );
+    }
+}
+
+
+    /*
     const { data:movimientos,error:errorMovimientos }=
         await supabaseClient
             .from("ccp_movimientos")
@@ -691,6 +731,7 @@ const cliente = {
         alert(errorMovimientos.message);
         return;
     }
+    */
 
     const container=
         document.getElementById("clientsList");
@@ -839,13 +880,9 @@ async function guardarCliente() {
 
 function nuevoCliente() {
 
-    document.getElementById("modalTitle")
-        .innerHTML = "Nuevo Cliente";
-
-    document.getElementById("modalBody")
-        .innerHTML = `
-
-        <div class="modal-body">
+    document.getElementById("modalTitle").innerHTML = "Nuevo Cliente";
+    document.getElementById("modalBody").innerHTML = `
+                <div class="modal-body">
 
             <input
                 id="clienteNombre"
@@ -1279,20 +1316,10 @@ function mostrarResultadosClienteConsumo(clientesEncontrados) {
 
 function seleccionarClienteConsumo(cliente) {
 
-    document
-        .getElementById("consumoCliente")
-        .value = cliente.id;
-
-    document
-        .getElementById("buscarClienteConsumo")
-        .value = "";
-
-    document
-        .getElementById("resultadosClienteConsumo")
-        .classList.add("hidden");
-
-    const seleccionado =
-        document.getElementById("clienteSeleccionadoConsumo");
+    document.getElementById("consumoCliente").value = cliente.id;
+    document.getElementById("buscarClienteConsumo").value = "";
+    document.getElementById("resultadosClienteConsumo").classList.add("hidden");
+    const seleccionado =document.getElementById("clienteSeleccionadoConsumo");
 
     seleccionado.innerHTML = `
         <div>
@@ -1359,9 +1386,7 @@ async function guardarConsumo() {
         return;
     }
 
-    const movimientos =
-        productosSeleccionados.flatMap(producto =>
-
+    const movimientos = productosSeleccionados.flatMap(producto =>
             Array.from(
                 {
                     length: producto.cantidad
@@ -1408,11 +1433,8 @@ async function guardarConsumo() {
 
 async function nuevoPago() {
 
-    document.getElementById("modalTitle")
-        .innerHTML = "Registrar Pago";
-
-    document.getElementById("modalBody")
-        .innerHTML = `
+    document.getElementById("modalTitle").innerHTML = "Registrar Pago";
+    document.getElementById("modalBody").innerHTML = `
             <div class="modal-body">
 
                 <div class="client-picker">
@@ -1483,13 +1505,8 @@ async function nuevoPago() {
 
 <select id="tipoPago">
 
-    <option value="1">
-        💵 Efectivo
-    </option>
-
-    <option value="2">
-        💳 Tarjeta
-    </option>
+    <option value="1"> 💵 Efectivo </option>
+    <option value="2"> 💳 Tarjeta </option>
 
 </select>
 
@@ -1533,14 +1550,9 @@ async function nuevoPago() {
 
 function configurarBuscadorClientePago() {
 
-    const input =
-        document.getElementById("buscarClientePago");
-
-    const resultados =
-        document.getElementById("resultadosClientePago");
-
-    const loading =
-        document.getElementById("loadingClientePago");
+    const input      = document.getElementById("buscarClientePago");
+    const resultados = document.getElementById("resultadosClientePago");
+    const loading    = document.getElementById("loadingClientePago");
 
     let temporizador = null;
 
@@ -1548,17 +1560,13 @@ function configurarBuscadorClientePago() {
 
         clearTimeout(temporizador);
 
-        const texto =
-            input.value.trim();
+        const texto = input.value.trim();
 
         quitarClientePago(false);
 
         if (texto.length < 2) {
-
             resultados.innerHTML = "";
-
             resultados.classList.add("hidden");
-
             return;
         }
 
@@ -1619,9 +1627,7 @@ function mostrarResultadosClientePago(clientesEncontrados) {
     if (!clientesEncontrados.length) {
 
         resultados.innerHTML = `
-            <div class="client-result-empty">
-                No se encontraron clientes con saldo pendiente
-            </div>
+            <div class="client-result-empty"> No se encontraron clientes con saldo pendiente </div>
         `;
 
         resultados.classList.remove("hidden");
@@ -1688,43 +1694,18 @@ function mostrarResultadosClientePago(clientesEncontrados) {
 
 function seleccionarClientePago(cliente) {
 
-    const saldo =
-        Number(cliente.saldo);
-
-    document
-        .getElementById("pagoCliente")
-        .value = cliente.id;
-
-    document
-        .getElementById("pagoSaldo")
-        .value = saldo;
-
-    document
-        .getElementById("buscarClientePago")
-        .value = "";
-
-    document
-        .getElementById("resultadosClientePago")
-        .classList.add("hidden");
-
-    const seleccionado =
-        document.getElementById("clienteSeleccionadoPago");
-
+    const saldo = Number(cliente.saldo);
+    document.getElementById("pagoCliente").value = cliente.id;
+    document.getElementById("pagoSaldo").value = saldo;
+    document.getElementById("buscarClientePago").value = "";
+    document.getElementById("resultadosClientePago").classList.add("hidden");
+    const seleccionado = document.getElementById("clienteSeleccionadoPago");
     seleccionado.innerHTML = `
         <div>
-
             <i class="fa-solid fa-circle-check"></i>
-
             <span>
-
-                <strong>
-                    ${cliente.nombre}
-                </strong>
-
-                <small>
-                    ${cliente.departamento || "Sin departamento"}
-                </small>
-
+                <strong> ${cliente.nombre}</strong>
+                <small> ${cliente.departamento || "Sin departamento"} </small>
             </span>
 
         </div>
@@ -1740,8 +1721,7 @@ function seleccionarClientePago(cliente) {
 
     seleccionado.classList.remove("hidden");
 
-    const saldoContainer =
-        document.getElementById("saldoClientePago");
+    const saldoContainer = document.getElementById("saldoClientePago");
 
     saldoContainer.innerHTML = `
         <div style="
@@ -1783,29 +1763,16 @@ function seleccionarClientePago(cliente) {
 
     saldoContainer.classList.remove("hidden");
 
-    const montoInput =
-        document.getElementById("pagoMonto");
-
+    const montoInput = document.getElementById("pagoMonto");
     montoInput.value = "";
-
-    montoInput.max =
-        saldo.toFixed(2);
-
-    montoInput.placeholder =
-        `Máximo $${saldo.toFixed(2)}`;
-
-    document
-        .getElementById("resumenPago")
-        .classList.add("hidden");
-
+    montoInput.max = saldo.toFixed(2);
+    montoInput.placeholder = `Máximo $${saldo.toFixed(2)}`;
+    document.getElementById("resumenPago").classList.add("hidden");
     montoInput.focus();
 }
 
-
 function quitarClientePago(limpiarBusqueda = true) {
-
-    const pagoCliente =
-        document.getElementById("pagoCliente");
+    const pagoCliente = document.getElementById("pagoCliente");
 
     if (!pagoCliente) {
         return;
@@ -1819,26 +1786,13 @@ function quitarClientePago(limpiarBusqueda = true) {
 
     if (limpiarBusqueda) {
 
-        document
-            .getElementById("buscarClientePago")
-            .value = "";
+        document.getElementById("buscarClientePago").value = "";
     }
 
-    document
-        .getElementById("clienteSeleccionadoPago")
-        .classList.add("hidden");
-
-    document
-        .getElementById("saldoClientePago")
-        .classList.add("hidden");
-
-    document
-        .getElementById("resumenPago")
-        .classList.add("hidden");
-
-    document
-        .getElementById("pagoMonto")
-        .value = "";
+    document.getElementById("clienteSeleccionadoPago").classList.add("hidden");
+    document.getElementById("saldoClientePago").classList.add("hidden");
+    document.getElementById("resumenPago").classList.add("hidden");
+    document.getElementById("pagoMonto").value = "";
 }
 
 
@@ -1853,10 +1807,7 @@ function liquidarDeudaPago() {
         return;
     }
 
-    document
-        .getElementById("pagoMonto")
-        .value = saldo.toFixed(2);
-
+    document.getElementById("pagoMonto").value = saldo.toFixed(2);
     actualizarResumenPago();
 }
 
