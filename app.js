@@ -1,5 +1,4 @@
-const SUPABASE_URL =
-  "https://caoqqzzwwpiivmqqeigw.supabase.co";
+const SUPABASE_URL = "https://caoqqzzwwpiivmqqeigw.supabase.co";
 
 const SUPABASE_KEY =
   "sb_publishable_4FaRj7XuzifYgPa8BjtO8A_C46t5q0Q";
@@ -2889,10 +2888,7 @@ async function entregarCuenta(pisoId = null) {
 
     if (!data || data.length === 0) {
 
-        alert(
-            `No hay dinero pendiente por entregar del Piso ${pisoId}`
-        );
-
+        alert(`No hay dinero pendiente por entregar del Piso ${pisoId}`);
         return;
     }
 
@@ -2911,8 +2907,7 @@ async function entregarCuenta(pisoId = null) {
         return;
     }
 
-    const ids =
-        data.map(movimiento => movimiento.id);
+    const ids = data.map(movimiento => movimiento.id);
 
     const { error: errorEntrega } =
         await supabaseClient
@@ -2945,19 +2940,10 @@ async function entregarCuenta(pisoId = null) {
 async function guardarEdicionCliente(id){
 
     const cambios = {
-
-        nombre:
-            document.getElementById("editNombre").value,
-
-        telefono:
-            document.getElementById("editTelefono").value,
-
-        departamento:
-            document.getElementById("editDepartamento").value,
-
-        activo:
-            document.getElementById("editActivo").checked
-
+        nombre: document.getElementById("editNombre").value,
+        telefono: document.getElementById("editTelefono").value,
+        departamento: document.getElementById("editDepartamento").value,
+        activo: document.getElementById("editActivo").checked
     };
 
     const nuevaKey =
