@@ -15,6 +15,7 @@ let hayMasClientes = true;
 let temporizadorBusqueda = null;
 let busquedaClientes = "";
 
+/*
 document.addEventListener("DOMContentLoaded", () => {
     localStorage.removeItem("usuario");
 
@@ -29,6 +30,53 @@ document.addEventListener("DOMContentLoaded", () => {
     document.getElementById("appScreen").classList.remove("hidden");
     iniciarVista();
 });
+*/
+
+
+document.addEventListener("DOMContentLoaded", async () => {
+    localStorage.removeItem("usuario");
+
+    const loginScreen = document.getElementById("loginScreen");
+    const appScreen = document.getElementById("appScreen");
+
+    loginScreen.classList.remove("hidden");
+    appScreen.classList.add("hidden");
+
+    try {
+        const respuesta = await fetch("/api/session", {
+            method: "GET",
+            credentials: "same-origin",
+            cache: "no-store"
+        });
+
+        if (!respuesta.ok) {
+            sessionStorage.removeItem("usuario");
+            return;
+        }
+
+        const resultado = await respuesta.json();
+
+        if (!resultado.ok || !resultado.usuario) {
+            sessionStorage.removeItem("usuario");
+            return;
+        }
+
+        sessionStorage.setItem(
+            "usuario",
+            JSON.stringify(resultado.usuario)
+        );
+
+        loginScreen.classList.add("hidden");
+        appScreen.classList.remove("hidden");
+
+        iniciarVista();
+
+    } catch (error) {
+        console.error("Error verificando sesión:", error);
+        sessionStorage.removeItem("usuario");
+    }
+});
+
 
 
 async function login() {
@@ -37,11 +85,17 @@ async function login() {
             .value
             .replace(/\D/g, "");
 
+            /*
     const key =
         document.getElementById("password")
             .value
             .trim();
+*/
 
+const key =
+    document.getElementById("password").value;
+
+    /* */
     if (!telefono || !key) {
         alert("Ingresa teléfono y contraseña");
         return;
@@ -56,6 +110,7 @@ async function login() {
         const respuesta =
             await fetch("/api/login", {
                 method: "POST",
+                credentials: "same-origin",
                 headers: {
                     "Content-Type": "application/json"
                 },
@@ -65,15 +120,10 @@ async function login() {
                 })
             });
 
-        const resultado =
-            await respuesta.json();
+        const resultado = await respuesta.json();
 
         if (!respuesta.ok) {
-            alert(
-                resultado.error ||
-                "No se pudo iniciar sesión"
-            );
-
+            alert( resultado.error ||"No se pudo iniciar sesión");
             return;
         }
 
