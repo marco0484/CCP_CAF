@@ -144,10 +144,26 @@ const key =
 }
 
 
-function logout() {
-    sessionStorage.removeItem("usuario");
-    localStorage.removeItem("usuario");
-    location.reload();
+async function logout() {
+    try {
+        const respuesta = await fetch("/api/logout", {
+            method: "POST",
+            credentials: "same-origin"
+        });
+
+        if (!respuesta.ok) {
+            throw new Error("No se pudo cerrar la sesión");
+        }
+
+        sessionStorage.removeItem("usuario");
+        localStorage.removeItem("usuario");
+
+        location.reload();
+
+    } catch (error) {
+        console.error("Error cerrando sesión:", error);
+        alert("No se pudo cerrar la sesión. Intenta nuevamente.");
+    }
 }
 
 
