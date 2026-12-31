@@ -2874,9 +2874,7 @@ async function entregarCuenta(pisoId = null) {
         `Cuenta del Piso ${pisoId} entregada correctamente.\n\n` +
         `Total: $${total.toFixed(2)}`
     );
-
     cerrarModal();
-
     await refrescarDashboard();
 }
 
